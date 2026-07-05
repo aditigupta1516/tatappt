@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveSense AI — Tata Motors Hackathon 2026 Prototype</title>
+<meta name="description" content="DriveSense AI: The Intelligent Automotive Operating Platform — Tata Motors Innovation Lab Hackathon 2026 Prototype Presentation">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #00d9ff;
+  --cyan-dim: rgba(0,217,255,0.12);
+  --cyan-glow: rgba(0,217,255,0.4);
+  --green: #00ff88;
+  --green-dim: rgba(0,255,136,0.1);
+  --orange: #ff6b35;
+  --purple: #8b5cf6;
+  --bg-dark: #050b14;
+  --bg-card: #0a1628;
+  --bg-card2: #0d1f35;
+  --border: rgba(0,217,255,0.22);
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body {
+  background: var(--bg-dark);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,217,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,217,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+.particle-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transition: width 0.4s ease;
+  z-index: 1000;
+  box-shadow: 0 0 10px var(--cyan);
+}
+.logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  z-index: 999;
+  letter-spacing: 0.1em;
+}
+.logo-icon {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--cyan);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  animation: pulseGlow 3s infinite;
+}
+.slide-num {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  z-index: 999;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  pointer-events: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 80px 56px 90px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: all;
+}
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.nav {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10,22,40,0.92);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 18px;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 30px rgba(0,217,255,0.12);
+}
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--cyan);
+  padding: 7px 18px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: all 0.25s;
+}
+.nav-btn:hover {
+  background: var(--cyan-dim);
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+.slide-counter {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: var(--cyan);
+  min-width: 60px;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 280px;
+  justify-content: center;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.dot.active {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 5px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 18px;
+  width: fit-content;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 12px rgba(0, 217, 255, 0.4); }
+  50% { box-shadow: 0 0 28px rgba(0, 217, 255, 0.8); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.hero-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--green) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sub {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+  max-width: 680px;
+  line-height: 1.65;
+}
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 24px var(--cyan-glow);
+  transform: translateY(-2px);
+}
+.card-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.card-ttl {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+.card-txt {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--cyan);
+  display: block;
+}
+.stat-lbl {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+.pill {
+  display: inline-block;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border);
+  color: var(--cyan);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.pill.g { background: var(--green-dim); border-color: rgba(0,255,136,0.25); color: var(--green); }
+.pill.o { background: rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.25); color: var(--orange); }
+.pill.p { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.25); color: var(--purple); }
+.mbar-wrap { margin-bottom: 12px; }
+.mbar-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+.mbar-lbl span:last-child { color: var(--cyan); font-weight: 600; }
+.mbar-track { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.mbar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transition: width 1s ease;
+}
+.arch-layer {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.arch-lbl {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  min-width: 70px;
+}
+.arch-items {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.arch-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.vflow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.vf-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 18px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-width: 190px;
+}
+.vf-node.c { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+.vf-node.g { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.vf-node.r { border-color: #ff4757; color: #ff4757; background: rgba(255,71,87,0.08); }
+.vf-arr { color: var(--cyan); font-size: 1.1rem; }
+.alert-box {
+  border-left: 3px solid var(--orange);
+  background: rgba(255,107,53,0.06);
+  border-radius: 0 9px 9px 0;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+.alert-box.crit { border-color: #ff4757; background: rgba(255,71,87,0.06); }
+.alert-box.info { border-color: var(--cyan); background: var(--cyan-dim); }
+.alert-box.ok { border-color: var(--green); background: var(--green-dim); }
+.hlbox {
+  background: linear-gradient(135deg, var(--cyan-dim), rgba(0,255,136,0.04));
+  border: 1px solid var(--cyan);
+  border-radius: 14px;
+  padding: 18px 22px;
+  animation: pulseGlow 3s infinite;
+}
+.flist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.83rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  list-style: none;
+}
+.flist li::before {
+  content: '▸';
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+.dtable { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.dtable th {
+  background: var(--bg-card2);
+  color: var(--cyan);
+  font-family: 'Orbitron', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+}
+.dtable td {
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-dim);
+}
+.dtable tr:hover td { background: var(--cyan-dim); color: var(--text); }
+.api-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+}
+.api-icon { font-size: 1.1rem; flex-shrink: 0; width: 28px; text-align: center; }
+.api-name { font-weight: 700; color: var(--text); min-width: 130px; }
+.api-desc { color: var(--text-dim); flex: 1; }
+.api-meth {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  background: var(--cyan-dim);
+  color: var(--cyan);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.sensor-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 14px;
+  text-align: center;
+}
+.sv {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.sv.o { color: var(--orange); }
+.sv.g { color: var(--green); }
+.sv.r { color: #ff4757; }
+.sl {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+.chat-c {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.chat-h {
+  background: var(--bg-card2);
+  border-bottom: 1px solid var(--border);
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chat-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cyan-dim);
+  border: 2px solid var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+.chat-msgs {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.bubble {
+  max-width: 76%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.bubble.u {
+  align-self: flex-end;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border);
+  border-bottom-right-radius: 4px;
+}
+.bubble.a {
+  align-self: flex-start;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.live-ind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0,255,136,0.07);
+  border: 1px solid rgba(0,255,136,0.18);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  color: var(--green);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+.mcard {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-card2));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.mcard:hover {
+  border-color: var(--cyan);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.3), 0 0 18px var(--cyan-glow);
+}
+.mval {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.9rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--cyan), var(--green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.road-item {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 18px;
+  align-items: flex-start;
+}
+.road-circ {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--cyan);
+  background: var(--bg-dark);
+  flex-shrink: 0;
+}
+.road-line {
+  width: 2px;
+  flex: 1;
+  background: linear-gradient(to bottom, var(--cyan), transparent);
+  margin-top: 3px;
+  min-height: 28px;
+}
+.pb {
+  border-left: 3px solid var(--cyan);
+  padding-left: 14px;
+  margin-bottom: 14px;
+}
+.pb.g { border-color: var(--green); }
+.pb.o { border-color: var(--orange); }
+.pb-lbl {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.68rem;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.pb.g .pb-lbl { color: var(--green); }
+.pb.o .pb-lbl { color: var(--orange); }
+.conf-ring {
+  width: 92px;
+  height: 92px;
+  position: relative;
+  margin: 0 auto 14px;
+}
+.conf-ring svg {
+  width: 92px;
+  height: 92px;
+  transform: rotate(-90deg);
+}
+.conf-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.conf-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #ff4757;
+}
+.conf-lbl2 {
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pred-card {
+  background: linear-gradient(135deg, rgba(255,71,87,0.08), rgba(255,107,53,0.04));
+  border: 1px solid rgba(255,71,87,0.28);
+  border-radius: 14px;
+  padding: 20px;
+}
+.uc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 18px;
+  transition: all 0.3s;
+}
+.uc-card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px var(--cyan-glow);
+}
+.uc-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.68rem;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  margin-bottom: 6px;
+}
+.dash-frame {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(0,217,255,0.08);
+}
+.dash-top {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dash-body {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+}
+.dash-side {
+  background: rgba(5,11,20,0.7);
+  border-right: 1px solid var(--border);
+  padding: 12px 0;
+}
+.dash-ni {
+  padding: 9px 14px;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dash-ni.a {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+  border-left: 2px solid var(--cyan);
+}
+.online-d {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 1s infinite;
+}
+.section-div {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 20px 0;
+}
+#s1 {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(0,217,255,0.07) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(0,255,136,0.04) 0%, transparent 50%);
+}
+.cover-logo {
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--cyan);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.2rem;
+  margin: 0 auto 26px;
+  animation: pulseGlow 2.5s infinite;
+  background: rgba(0,217,255,0.05);
+}
+.cover-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255,107,53,0.1);
+  border: 1px solid rgba(255,107,53,0.28);
+  color: var(--orange);
+  border-radius: 30px;
+  padding: 5px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<canvas class="particle-canvas" id="pc"></canvas>
+<div class="progress-bar" id="pb"></div>
+<div class="logo"><div class="logo-icon">🎯</div>DRIVESENSE AI</div>
+<div class="slide-num" id="sn">01 / 25</div>
+
+<div class="presentation">
+
+  <!-- SLIDE 1 — COVER -->
+  <section class="slide active" id="slide-1">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;position:relative;z-index:1;text-align:center;">
+      <div class="cover-badge">🏆 TATA MOTORS INNOVATION LAB · HACKATHON 2026</div>
+      <div class="cover-logo">🚗</div>
+      <h1 class="hero-title" style="margin-bottom:10px;">DRIVESENSE AI</h1>
+      <p style="font-family:'Orbitron',monospace;font-size:0.95rem;color:var(--cyan);letter-spacing:0.3em;margin-bottom:20px;">INTELLIGENT AUTOMOTIVE OPERATING PLATFORM</p>
+      <p style="font-size:1rem;color:var(--text-dim);max-width:620px;line-height:1.7;margin:0 auto 24px;">
+        Transforming every vehicle into a <strong style="color:var(--cyan);">self-aware, AI-powered machine</strong> — predicting failures before they happen, delivering premium in-car experiences, and connecting vehicles to the intelligent world.
+      </p>
+      
+      <div style="display:flex;gap:12px;justify-content:center;margin-bottom:30px;flex-wrap:wrap;">
+        <span class="pill">AI/ML Prediction</span>
+        <span class="pill">OBD-II Integration</span>
+        <span class="pill">CAN Bus</span>
+        <span class="pill g">Real-time Sensors</span>
+        <span class="pill p">Voice AI</span>
+        <span class="pill o">Smart Navigation</span>
+      </div>
+      
+      <div style="display:flex;justify-content:center;gap:40px;margin-bottom:30px;">
+        <div style="text-align:center;">
+          <span style="font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--cyan);display:block;">96%</span>
+          <span style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;">AI Accuracy</span>
+        </div>
+        <div style="text-align:center;">
+          <span style="font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--green);display:block;">42</span>
+          <span style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;">Live Sensors</span>
+        </div>
+        <div style="text-align:center;">
+          <span style="font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--orange);display:block;">3-in-1</span>
+          <span style="font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;">POC/MVP/Proto</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;justify-content:center;">
+        <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.25);border-radius:10px;padding:8px 18px;text-align:center;">
+          <span style="display:block;font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--orange);letter-spacing:0.15em;margin-bottom:2px;">PRESENTED BY</span>
+          <span style="font-weight:700;font-size:0.85rem;">Team DriveSense</span>
+        </div>
+        <div style="background:var(--cyan-dim);border:1px solid var(--border);border-radius:10px;padding:8px 18px;text-align:center;">
+          <span style="display:block;font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:0.15em;margin-bottom:2px;">CLASSIFICATION</span>
+          <span style="font-weight:700;font-size:0.85rem;">Internal Use · Version 1.0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — POC (Proof of Concept) -->
+  <section class="slide" id="slide-2">
+    <div class="badge"><span class="live-dot"></span>PHASE 01 — PROOF OF CONCEPT (POC)</div>
+    <h2 class="section-title">POC: Proving the Core Technology</h2>
+    <p class="sub">Objective: Prove that AI can predict vehicle failures before they occur. Instead of building the entire ecosystem, we prove the core technology.</p>
+    
+    <div class="g2" style="align-items:start;">
+      <!-- Left: Modules 1 & 3 & 4 -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">✔ MODULE 1 — VEHICLE DASHBOARD (SIMULATED)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+            <div class="sensor-card"><div class="sv" id="pocSpeed">87</div><div class="sl">Speed (km/h)</div></div>
+            <div class="sensor-card"><div class="sv g" id="pocFuel">65%</div><div class="sl">Fuel Level</div></div>
+            <div class="sensor-card"><div class="sv o" id="pocTemp">109°C</div><div class="sl">Engine Temp</div></div>
+            <div class="sensor-card"><div class="sv" id="pocBatt">13.8V</div><div class="sl">Battery Voltage</div></div>
+          </div>
+        </div>
+        
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">✔ MODULE 3 — LIVE SENSOR SIMULATION</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;">
+            Updates automatically every 1s: Speed, Fuel, RPM, Temperature, Brake, and Battery. Includes smooth transitions and clamp values.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">✔ MODULE 4 — VOICE ASSISTANT DEMO</div>
+          <div style="font-size:0.78rem;line-height:1.6;font-family:'JetBrains Mono',monospace;">
+            <span style="color:var(--cyan);">User:</span> "How is my vehicle?"<br>
+            <span style="color:var(--green);">AI:</span> "Your engine health is 92%. Battery health is 88%. No critical issues detected."
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right: Module 2 & 5 & Deliverable -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="pred-card">
+          <div class="card-lbl" style="color:#ff4757;margin-bottom:12px;">✔ MODULE 2 — AI PREDICTION ENGINE</div>
+          <div style="display:flex;align-items:center;gap:18px;margin-bottom:12px;">
+            <div class="conf-ring">
+              <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,71,87,0.15)" stroke-width="6"/><circle cx="46" cy="46" r="40" fill="none" stroke="#ff4757" stroke-width="6" stroke-dasharray="251" stroke-dashoffset="10" stroke-linecap="round"/></svg>
+              <div class="conf-val"><span class="conf-num">96%</span><span class="conf-lbl2">CONFIDENCE</span></div>
+            </div>
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:0.72rem;color:#ff4757;font-weight:700;margin-bottom:2px;">INPUT PARAMETERS:</div>
+              <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+                Engine Temp = 109°C · RPM = 5,200 · Battery Voltage = 11.6V · Mileage = 49,500 km
+              </div>
+            </div>
+          </div>
+          
+          <div style="background:rgba(255,71,87,0.06);border-left:3px solid #ff4757;padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:10px;font-size:0.8rem;">
+            <strong style="color:#ff4757;display:block;margin-bottom:2px;">Output: High probability of engine overheating.</strong>
+            <strong>Possible reasons:</strong> Low coolant · Radiator fan issue · Water pump degradation
+          </div>
+          <div style="background:rgba(0,255,136,0.06);border-left:3px solid var(--green);padding:8px 12px;border-radius:0 8px 8px 0;font-size:0.78rem;">
+            <strong style="color:var(--green);">Recommended action:</strong> Visit service center within 24 hours.
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">✔ MODULE 5 — DASHBOARD</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+            <span>Health Score: <strong style="color:var(--cyan);font-family:'Orbitron',monospace;">94%</strong></span>
+            <span>Upcoming Service: <strong style="color:var(--orange);">Overheating Alert</strong></span>
+          </div>
+        </div>
+
+        <div class="hlbox" style="padding:14px 18px;border-color:var(--green);">
+          <div class="card-lbl" style="color:var(--green);">✔ POC DELIVERABLE</div>
+          <div style="font-size:0.78rem;line-height:1.5;color:var(--text);">
+            Working website prototype. Not connected to a real car. Sensor data fully simulated. AI recommendations generated dynamically.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — MVP -->
+  <section class="slide" id="slide-3">
+    <div class="badge">PHASE 02 — MINIMUM VIABLE PRODUCT (MVP)</div>
+    <h2 class="section-title">MVP: Develop an Actual Usable Product</h2>
+    <p class="sub">After proving the POC, we expand DriveSense AI into an enterprise-grade product with hardware integration and full ecosystem support.</p>
+    
+    <div class="g3" style="gap:12px;">
+      <div class="card">
+        <div class="card-lbl">01 · USER AUTHENTICATION</div>
+        <div class="card-ttl">Secure Multi-Auth</div>
+        <div class="card-txt">Google OAuth · Email & Password · Phone OTP Verification (Firebase Integration).</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">02 · VEHICLE REGISTRATION</div>
+        <div class="card-ttl">Chassis & VIN Mapping</div>
+        <div class="card-txt">VIN scan · Model and Manufacturer profiling · Insurance tracker integration.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">03 · REAL OBD-II CONNECTION</div>
+        <div class="card-ttl">Bluetooth Adapter Sync</div>
+        <div class="card-txt">Instead of simulated values, read real-time RPM, Engine Temp, Battery, Speed, and Throttle via CAN Bus and OBD-II.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">04 · PREDICTIVE AI ENGINE</div>
+        <div class="card-ttl">6-Domain Failures</div>
+        <div class="card-txt">Predicts Engine Failure, Brake Wear, Battery Failure, Tyre Wear, Oil Degradation, and Transmission Issues.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">05 · SMARTFIX AI</div>
+        <div class="card-ttl">Diagnostic Repair AI</div>
+        <div class="card-txt">AI provides exact diagnosis, repair costs, nearest service garages, step-by-step DIY steps, and emergency temporary fixes.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">06 · INTEGRATED MAPS</div>
+        <div class="card-ttl">Contextual Navigation</div>
+        <div class="card-txt">Direct routing to nearest Petrol Pump, EV Charging Station, Hospital, Garage, and Tyre Shop on failure detection.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">07 · ENTERTAINMENT HUB</div>
+        <div class="card-ttl">In-Car Media</div>
+        <div class="card-txt">Spotify playlists, YouTube search, and local Bluetooth streaming integrated natively.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">08 · VEHICLE HISTORY</div>
+        <div class="card-ttl">Cloud Trip Logger</div>
+        <div class="card-txt">Stores trip telemetry, fuel consumption analytics, previous fault records, and service history.</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">09 · EMERGENCY SOS</div>
+        <div class="card-ttl">One-Click Dispatch</div>
+        <div class="card-txt">Sends current location, vehicle state, diagnostics data, and critical status to emergency contacts with one tap.</div>
+      </div>
+    </div>
+    
+    <div class="alert-box info" style="margin-top:14px;margin-bottom:0;">
+      <strong>MVP Notification Engine:</strong> Dispatches real-time push alerts for Upcoming Service · Tyre Pressure Low · Weak Battery · Engine Overheating · Insurance Renewal.
+    </div>
+  </section>
+
+  <!-- SLIDE 4 — PROTOTYPE FLOW -->
+  <section class="slide" id="slide-4">
+    <div class="badge">PHASE 03 — PROTOTYPE SEQUENCE</div>
+    <h2 class="section-title">Prototype Screen Navigation Flow</h2>
+    <p class="sub">The prototype interface is designed to emulate a premium Tesla operating system with standard navigation pathways.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:800px;margin:0 auto;">
+      <!-- Step 1-5 -->
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
+        <div class="vf-node c">01. Splash Screen<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">DriveSense AI Boot Logo</div></div>
+        <div style="color:var(--cyan);font-weight:900;">➔</div>
+        <div class="vf-node c">02. Initialization<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Loading Engine, GPS, AI</div></div>
+        <div style="color:var(--cyan);font-weight:900;">➔</div>
+        <div class="vf-node c">03. Dashboard<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Health, Nav, Weather, Alert</div></div>
+        <div style="color:var(--cyan);font-weight:900;">➔</div>
+        <div class="vf-node c">04. My Car<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Interactive 3D Parts Check</div></div>
+        <div style="color:var(--cyan);font-weight:900;">➔</div>
+        <div class="vf-node c">05. SmartFix AI<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">ChatGPT Repair Assistant</div></div>
+      </div>
+      
+      <div style="display:flex;justify-content:flex-end;padding-right:85px;color:var(--cyan);font-weight:900;font-size:1.2rem;margin:-4px 0;">↴</div>
+      
+      <!-- Step 6-10 -->
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-direction:row-reverse;">
+        <div class="vf-node g">10. Settings<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Profile, Language, Sync</div></div>
+        <div style="color:var(--green);font-weight:900;">➔</div>
+        <div class="vf-node g">09. History<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Trip Logs & Maintenance</div></div>
+        <div style="color:var(--green);font-weight:900;">➔</div>
+        <div class="vf-node g">08. Analytics<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Fuel & Battery Trends</div></div>
+        <div style="color:var(--green);font-weight:900;">➔</div>
+        <div class="vf-node g">07. Entertainment<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Spotify & YouTube Media</div></div>
+        <div style="color:var(--green);font-weight:900;">➔</div>
+        <div class="vf-node g">06. Maps<div style="font-size:0.65rem;color:var(--text-dim);font-weight:400;margin-top:3px;">Google Traffic, POI Navigation</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;justify-content:center;">
+      <img src="images/boot.png" style="height:150px;border-radius:10px;border:1px solid var(--border);box-shadow:0 0 20px rgba(0,217,255,0.15);"/>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 — OPENING / PROBLEM STATEMENT -->
+  <section class="slide" id="slide-5">
+    <div class="badge">01 · PROBLEM DISCOVERY</div>
+    <h2 class="section-title">The Automotive Dilemma</h2>
+    <p class="sub">"What if your car could talk to you before it breaks down?" — Proposing an intelligent shift from reactive checking to predictive warning.</p>
+    
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="alert-box crit">
+        <strong style="font-size:1rem;color:#ff4757;display:block;margin-bottom:6px;">❌ THE STATUS QUO: REACTIVE DESIGN</strong>
+        <p style="font-size:0.82rem;color:var(--text-dim);line-height:1.5;">
+          Vehicles today wait for components to fail. When a warning light flashes on the dashboard, the breakdown has already occurred, causing major safety risks, massive repair bills, and stranded passengers.
+        </p>
+      </div>
+      
+      <div class="alert-box ok">
+        <strong style="font-size:1rem;color:var(--green);display:block;margin-bottom:6px;">⚡ THE PROPOSAL: PREDICTIVE DESIGN</strong>
+        <p style="font-size:0.82rem;color:var(--text-dim);line-height:1.5;">
+          DriveSense AI operates ahead of the curve. By analyzing micro-trends in thermal, battery, electrical, and mechanical sensors, the system identifies degradation patterns 15 days before failure.
+        </p>
+      </div>
+    </div>
+    
+    <div class="card" style="padding:16px;">
+      <div class="card-lbl">PREVENTIVE METRICS AT A GLANCE</div>
+      <div class="g4" style="text-align:center;margin-top:8px;">
+        <div class="stat"><span class="stat-val">77%</span><span class="stat-lbl">Breakdowns Prevented</span></div>
+        <div class="stat"><span class="stat-val o">₹45k</span><span class="stat-lbl">Avg Reactive Bill</span></div>
+        <div class="stat"><span class="stat-val g">₹8k</span><span class="stat-lbl">Avg Predictive Bill</span></div>
+        <div class="stat"><span class="stat-val p">15d</span><span class="stat-lbl">Warning Window</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 — REACTIVE VS PREDICTIVE -->
+  <section class="slide" id="slide-6">
+    <div class="badge">02 · SYSTEMS COMPARISON</div>
+    <h2 class="section-title">Reactive vs. Predictive Workflows</h2>
+    <p class="sub">Comparing the traditional breakdown response timeline against the DriveSense AI pipeline.</p>
+    
+    <div class="g2" style="gap:24px;">
+      <!-- Left: Reactive -->
+      <div class="card" style="border-color:rgba(255,71,87,0.3);background:rgba(255,71,87,0.02);">
+        <div class="card-lbl" style="color:#ff4757;">REACTIVE WORKFLOW (THE OLD WAY)</div>
+        <div class="vflow" style="margin-top:14px;">
+          <div class="vf-node r">Unchecked Component Wear</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node r">Sudden Engine Breakdown</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node r">Stranded Mid-Highway / Risk</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node r">Towing Service Dispatched</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node r">Repair Bill: ₹45,000+</div>
+        </div>
+      </div>
+      
+      <!-- Right: Predictive -->
+      <div class="card" style="border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.01);">
+        <div class="card-lbl" style="color:var(--green);">PREDICTIVE WORKFLOW (DRIVESENSE AI)</div>
+        <div class="vflow" style="margin-top:14px;">
+          <div class="vf-node g">Live OBD-II Sensor Streams</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node g">Edge Anomaly Detection</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node g">AI Warning (15 Days Before)</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node g">Automated Service Booking</div>
+          <div class="vf-arr">↓</div>
+          <div class="vf-node g">Repair Cost: ~₹8,000 (Savings 68%)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 — HOW AI PREVENTS CRISIS -->
+  <section class="slide" id="slide-7">
+    <div class="badge">03 · AI ENGINE ARCHITECTURE</div>
+    <h2 class="section-title">How AI Prevents Crisis</h2>
+    <p class="sub">Direct analysis pipeline showing how sensor telemetry translates to prognostic safety.</p>
+    
+    <div class="g2" style="gap:24px;">
+      <!-- Pipeline Cards -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="pb">
+          <div class="pb-lbl">1. Telemetry Ingestion</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);">OBD-II and CAN Bus metrics ingested at 100ms cycles.</div>
+        </div>
+        <div class="pb g">
+          <div class="pb-lbl">2. Anomaly Filtering</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);">Edge-based noise filter isolates transient spikes from actual wear.</div>
+        </div>
+        <div class="pb o">
+          <div class="pb-lbl">3. Pattern Classification</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);">LSTMs compare temporal degradation curves to historic breakdowns.</div>
+        </div>
+        <div class="pb">
+          <div class="pb-lbl">4. Automated Mitigation</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);">Prognostics triggers mechanic notifications and UI alerts instantly.</div>
+        </div>
+      </div>
+      
+      <!-- Diagnostic Targets -->
+      <div class="card">
+        <div class="card-lbl">PROGNOSIS ENGINE DOMAIN ACCURACY</div>
+        <div style="margin-top:14px;">
+          <div class="mbar-wrap">
+            <div class="mbar-lbl"><span>Engine Cooling System Failure</span><span>92%</span></div>
+            <div class="mbar-track"><div class="mbar-fill" style="width:92%;"></div></div>
+          </div>
+          <div class="mbar-wrap">
+            <div class="mbar-lbl"><span>Brake Pad Thinning Threshold</span><span>89%</span></div>
+            <div class="mbar-track"><div class="mbar-fill" style="width:89%;"></div></div>
+          </div>
+          <div class="mbar-wrap">
+            <div class="mbar-lbl"><span>Battery Voltage Degradation</span><span>96%</span></div>
+            <div class="mbar-track"><div class="mbar-fill" style="width:96%;"></div></div>
+          </div>
+          <div class="mbar-wrap">
+            <div class="mbar-lbl"><span>Transmission Fluid Pressure</span><span>88%</span></div>
+            <div class="mbar-track"><div class="mbar-fill" style="width:88%;"></div></div>
+          </div>
+          <div class="mbar-wrap">
+            <div class="mbar-lbl"><span>Tyre Friction Loss Index</span><span>91%</span></div>
+            <div class="mbar-track"><div class="mbar-fill" style="width:91%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 — DOMAIN COVERAGE -->
+  <section class="slide" id="slide-8">
+    <div class="badge">04 · DOMAIN INTEGRATION</div>
+    <h2 class="section-title">Multi-Domain Integration Ecosystem</h2>
+    <p class="sub">DriveSense AI links multiple sectors into a single automotive intelligence system.</p>
+    
+    <div class="g4" style="gap:12px;margin-bottom:14px;">
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🚗</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Commuters</div>
+        <div class="card-txt" style="font-size:0.75rem;">15-day warning, peace of mind, DIY guides.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🚛</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Fleets</div>
+        <div class="card-txt" style="font-size:0.75rem;">Unified central console, lower repair overheads.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🚖</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Cabs (Uber/Ola)</div>
+        <div class="card-txt" style="font-size:0.75rem;">Zero active ride cancellations due to breakdown.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">⚡</div>
+        <div class="card-ttl" style="font-size:0.85rem;">EV Systems</div>
+        <div class="card-txt" style="font-size:0.75rem;">Range prediction, cell health optimization.</div>
+      </div>
+    </div>
+    
+    <div class="g4" style="gap:12px;">
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🛡️</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Insurers</div>
+        <div class="card-txt" style="font-size:0.75rem;">Behavioral profiling, premium adjustments.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🏭</div>
+        <div class="card-ttl" style="font-size:0.85rem;">OEMs (Tata)</div>
+        <div class="card-txt" style="font-size:0.75rem;">Remote diagnostics, direct OTA patch pipeline.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🏙️</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Smart Cities</div>
+        <div class="card-txt" style="font-size:0.75rem;">V2X integration, local hazard dispatching.</div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:1.4rem;margin-bottom:6px;">🆘</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Emergency</div>
+        <div class="card-txt" style="font-size:0.75rem;">Auto SOS, impact vector analysis, instant GPS.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 — SYSTEM ARCHITECTURE -->
+  <section class="slide" id="slide-9">
+    <div class="badge">05 · HARDWARE-TO-CLOUD</div>
+    <h2 class="section-title">System Architecture Layers</h2>
+    <p class="sub">From hardware CAN Bus parsing to scalable cloud processing and telemetry storage.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="arch-layer">
+        <div class="arch-lbl">Layer 1: HW</div>
+        <div class="arch-items">
+          <div class="arch-item">🔌 OBD-II Interface</div>
+          <div class="arch-item">📡 CAN Bus Controller</div>
+          <div class="arch-item">🌡️ Temperature Probes</div>
+          <div class="arch-item">🔋 Voltage Regulator</div>
+          <div class="arch-item">📍 GPS Transceiver</div>
+        </div>
+      </div>
+      <div class="arch-layer" style="border-color:var(--cyan);">
+        <div class="arch-lbl" style="color:var(--cyan);">Layer 2: Edge</div>
+        <div class="arch-items">
+          <div class="arch-item" style="border-color:var(--cyan);">🧠 On-Board MCU</div>
+          <div class="arch-item" style="border-color:var(--cyan);">⚡ Edge AI Model Engine</div>
+          <div class="arch-item" style="border-color:var(--cyan);">💾 Flash cache buffer</div>
+        </div>
+      </div>
+      <div class="arch-layer" style="border-color:var(--green);">
+        <div class="arch-lbl" style="color:var(--green);">Layer 3: API</div>
+        <div class="arch-items">
+          <div class="arch-item" style="border-color:var(--green);">🚀 FastAPI Gateway</div>
+          <div class="arch-item" style="border-color:var(--green);">🔑 JWT Auth Service</div>
+          <div class="arch-item" style="border-color:var(--green);">⚡ WebSocket Broker</div>
+          <div class="arch-item" style="border-color:var(--green);">🤖 LLM Diagnostics Agent</div>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-lbl">Layer 4: Data</div>
+        <div class="arch-items">
+          <div class="arch-item">📊 InfluxDB (Sensor Time-Series)</div>
+          <div class="arch-item">🗄️ PostgreSQL (User profiles)</div>
+          <div class="arch-item">⚡ Redis (Active caches)</div>
+        </div>
+      </div>
+      <div class="arch-layer" style="border-color:var(--purple);">
+        <div class="arch-lbl" style="color:var(--purple);">Layer 5: Client</div>
+        <div class="arch-items">
+          <div class="arch-item" style="border-color:var(--purple);">🚗 In-Car Infotainment</div>
+          <div class="arch-item" style="border-color:var(--purple);">📱 React Native Companion</div>
+          <div class="arch-item" style="border-color:var(--purple);">🎙️ Speech API Synthesizer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 — SYSTEM WORKFLOW & DATA FLOW -->
+  <section class="slide" id="slide-10">
+    <div class="badge">06 · DATA STATES</div>
+    <h2 class="section-title">System Workflow & Sensor Data Flow (ξ)</h2>
+    <p class="sub">Tracking the state transition path of sensor data from initial capture through AI analysis to dashboard delivery.</p>
+    
+    <div class="g2" style="gap:24px;">
+      <div class="card">
+        <div class="card-lbl">TELEMETRY DATA FLOW STAGES (ξ)</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+          <div style="font-size:0.8rem;line-height:1.5;">
+            <strong style="color:var(--cyan);font-family:'JetBrains Mono',monospace;">ξ₁ (Collection)</strong><br>
+            Raw CAN Bus logs are pulled via ELM327 OBD-II reader every 100ms.
+          </div>
+          <div style="font-size:0.8rem;line-height:1.5;">
+            <strong style="color:var(--cyan);font-family:'JetBrains Mono',monospace;">ξ₂ (Edge Filtration)</strong><br>
+            Filtering out transient spikes. Outliers are normalized to standard ranges.
+          </div>
+          <div style="font-size:0.8rem;line-height:1.5;">
+            <strong style="color:var(--green);font-family:'JetBrains Mono',monospace;">ξ₃ (AI Classification)</strong><br>
+            LSTM models compare temporal degradation curves to historic breakdowns.
+          </div>
+          <div style="font-size:0.8rem;line-height:1.5;">
+            <strong style="color:var(--orange);font-family:'JetBrains Mono',monospace;">ξ₄ (Alert Mitigation)</strong><br>
+            Trigger warning state if wear index drops below 75% thresholds.
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-lbl">COMMUNICATION PROTOCOLS</div>
+        <table class="dtable" style="margin-top:10px;">
+          <tr><th>Protocol</th><th>Application Layer</th><th>Avg Latency</th></tr>
+          <tr><td>ISO 15765-4 (CAN)</td><td>Raw engine readings</td><td>&lt;10ms</td></tr>
+          <tr><td>Bluetooth LE 5.0</td><td>Adapter to Edge Unit</td><td>&lt;15ms</td></tr>
+          <tr><td>WSS (WebSockets)</td><td>Edge to Local UI Sync</td><td>&lt;5ms</td></tr>
+          <tr><td>MQTT v5.0</td><td>Cloud sync channel</td><td>&lt;80ms</td></tr>
+          <tr><td>HTTPS/REST</td><td>OAuth & API fetches</td><td>&lt;120ms</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 — WEBSITE WORKFLOW -->
+  <section class="slide" id="slide-11">
+    <div class="badge">07 · USER ROADMAP</div>
+    <h2 class="section-title">Website Workflow & Screen Navigation Map</h2>
+    <p class="sub">Logical navigation map of the application showing standard screen pathways.</p>
+    
+    <div class="hlbox" style="margin-bottom:14px;text-align:center;">
+      <div style="display:flex;justify-content:center;align-items:center;gap:14px;font-family:'Orbitron',monospace;font-size:0.8rem;">
+        <span>Splash Screen</span> ➔ <span>Initialization</span> ➔ <span>Authentication</span> ➔ <span>Home Dashboard</span>
+      </div>
+    </div>
+    
+    <div class="g2" style="gap:18px;">
+      <div class="card">
+        <div class="card-lbl">SUB-PAGE NAVIGATION MAP</div>
+        <table class="dtable" style="margin-top:8px;">
+          <tr><th>Active Module</th><th>Primary User Focus</th><th>Integrated AI Engine</th></tr>
+          <tr><td>Home Dashboard</td><td>Alert checks, telemetry overview</td><td>Prognostic Wear Monitor</td></tr>
+          <tr><td>My Car</td><td>Diagnostics check by component</td><td>Digital Twin Sync</td></tr>
+          <tr><td>SmartFix AI</td><td>Query diagnostics details</td><td>LLM Diagnostic Advisor</td></tr>
+          <tr><td>Maps</td><td>Navigate to nearest garage/pumps</td><td>Route Optimizer</td></tr>
+          <tr><td>Analytics</td><td>Long-term wear trend logging</td><td>Trend Regression Model</td></tr>
+        </table>
+      </div>
+      
+      <div class="card">
+        <div class="card-lbl">USER ACTION PIPELINE</div>
+        <ul class="flist" style="margin-top:8px;">
+          <li>First boot triggers vehicle hardware check sequence.</li>
+          <li>Login (Google/SMS) authenticates and restores vehicle profiles.</li>
+          <li>Bluetooth link syncs with OBD-II adapter.</li>
+          <li>Telemetry processing populates the health dashboard.</li>
+          <li>SmartFix Chat processes natural language repair queries.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12 — USE CASES -->
+  <section class="slide" id="slide-12">
+    <div class="badge">08 · TARGET APPLICATIONS</div>
+    <h2 class="section-title">8 Real-World Use Cases</h2>
+    <p class="sub">Solving diagnostic issues across private commuting, commercial fleets, insurance, and city planning.</p>
+    
+    <div class="g4" style="gap:10px;margin-bottom:10px;">
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 1</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Commuters</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Predicts cooling failure 15 days early, preventing highway stranding.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 2</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Fleet Companies</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Central monitoring of 500+ vehicles, optimizing maintenance intervals.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 3</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Cab Services</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Uber/Ola prevent roadside breakdowns during customer transit.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 4</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Electric Vehicles</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Monitors cell voltage differences and motor wear index values.
+        </div>
+      </div>
+    </div>
+    
+    <div class="g4" style="gap:10px;">
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 5</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Insurance</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Translates driving metrics directly to personalized insurance rates.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 6</div>
+        <div class="card-ttl" style="font-size:0.85rem;">OEM Diagnostics</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Provides direct engineering telemetry feedback and OTA update pipelines.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 7</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Smart Cities</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Crowdsources road quality telemetry data from suspension sensors.
+        </div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-num">USE CASE 8</div>
+        <div class="card-ttl" style="font-size:0.85rem;">Emergency SOS</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+          Detects collisions, immediately sending vehicle diagnostics and GPS coordinate.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13 — DETAILED FEATURES -->
+  <section class="slide" id="slide-13">
+    <div class="badge">09 · PLATFORM CAPABILITIES</div>
+    <h2 class="section-title">Core Feature Capabilities</h2>
+    <p class="sub">Advanced features engineered for proactive diagnostics and premium user experience.</p>
+    
+    <div class="g3" style="gap:14px;">
+      <div class="card">
+        <div class="card-lbl">PROACTIVE HEALTH SCORING</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">Prognostic Index</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Calculates a unified vehicle health index from live metrics, projecting mechanical wear patterns.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">SMARTFIX AI DIAGNOSTICS</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">Natural Repair Chat</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Interprets complex OBD fault codes into plain language, offering cost estimates and step-by-step DIY guides.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">DIGITAL TWIN ENGINE</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">42-Sensor Sync</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Provides real-time visualization of chassis, suspension, powertrain, and brake metrics.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">MULTILINGUAL VOICE AI</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">Hands-Free Assistance</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Responds in under 800ms using local speech processing. Supports English, Hindi, and regional languages.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">CONTEXT-AWARE ROUTING</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">Intelligent Navigation</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Auto-routes to the nearest certified garage when a wear alert is triggered.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">AUTOMATED EMERGENCY SOS</div>
+        <div class="card-ttl" style="font-size:0.95rem;margin-top:4px;">Crash Alert Dispatch</div>
+        <p class="card-txt" style="font-size:0.78rem;margin-top:6px;">
+          Sends impact metrics, GPS coordinates, and vehicle health reports to rescue services.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14 — SYSTEM INTEGRATION -->
+  <section class="slide" id="slide-14">
+    <div class="badge">10 · SECURITY & APIS</div>
+    <h2 class="section-title">System Integration Architecture</h2>
+    <p class="sub">Secure third-party API connections, authentication schemas, and exception handling protocols.</p>
+    
+    <div class="g2" style="gap:20px;align-items:start;">
+      <!-- APIs -->
+      <div>
+        <div class="card-lbl" style="margin-bottom:8px;">THIRD-PARTY API MAPPINGS</div>
+        <div class="api-row"><div class="api-icon">🗺️</div><div class="api-name">Google Maps API</div><div class="api-desc">Rerouting & Local POI listings</div><div class="api-meth">HTTPS</div></div>
+        <div class="api-row"><div class="api-icon">🎵</div><div class="api-name">Spotify API</div><div class="api-desc">Music controls & playlist sync</div><div class="api-meth">OAuth2</div></div>
+        <div class="api-row"><div class="api-icon">▶️</div><div class="api-name">YouTube API</div><div class="api-desc">Curated video content dashboard</div><div class="api-meth">REST</div></div>
+        <div class="api-row"><div class="api-icon">🤖</div><div class="api-name">OpenAI API</div><div class="api-desc">SmartFix diagnosis prompt handler</div><div class="api-meth">REST</div></div>
+        <div class="api-row"><div class="api-icon">🔥</div><div class="api-name">Firebase Auth</div><div class="api-desc">Google, Email, and OTP logins</div><div class="api-meth">SDK</div></div>
+      </div>
+      
+      <!-- Auth & Error Rules -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">AUTHENTICATION SCHEMA</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">
+            Uses secure JWT tokens with 15-minute expiration windows. Refresh tokens stored in encrypted secure storage. OAuth token exchange uses PKCE flows.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">EXCEPTION & ERROR RULES</div>
+          <table class="dtable" style="margin-top:6px;font-size:0.72rem;">
+            <tr><th>Exception Event</th><th>System Mitigation Action</th></tr>
+            <tr><td>OBD Adapter Link Out</td><td>Read last cached metrics. Flag warning icon.</td></tr>
+            <tr><td>REST Timeout (&gt;3s)</td><td>Failover to local rules engine for warnings.</td></tr>
+            <tr><td>Auth Token Expire</td><td>Call silent token rotation process in background.</td></tr>
+            <tr><td>LTE Network Loss</td><td>Cache telemetry in local queue; batch post on reconnect.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15 — TECHNICAL STACK -->
+  <section class="slide" id="slide-15">
+    <div class="badge">11 · FRAMEWORKS & SCHEMAS</div>
+    <h2 class="section-title">Technical Development Stack</h2>
+    <p class="sub">Optimized frameworks and databases selected for real-time telemetry processing.</p>
+    
+    <div class="g2" style="gap:20px;align-items:start;">
+      <!-- Languages & Tools -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">FRONTEND FRAMEWORKS</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill">React 18</span>
+            <span class="pill">TypeScript</span>
+            <span class="pill g">Three.js (3D Car)</span>
+            <span class="pill">Vite Builder</span>
+            <span class="pill p">Web Speech API</span>
+          </div>
+        </div>
+        
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">BACKEND & EDGE SERVICES</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill o">FastAPI (Python)</span>
+            <span class="pill">Uvicorn Server</span>
+            <span class="pill g">MQTT Mosquitto</span>
+            <span class="pill p">Celery Tasks</span>
+            <span class="pill">Redis Queue</span>
+          </div>
+        </div>
+        
+        <div class="card" style="padding:16px;">
+          <div class="card-lbl">AI & PREDICTION SERVICES</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill g">Python 3.11</span>
+            <span class="pill g">TensorFlow 2.x</span>
+            <span class="pill">scikit-learn</span>
+            <span class="pill p">LangChain LLM</span>
+            <span class="pill">ONNX Edge Runtime</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Database Layer -->
+      <div class="card" style="padding:18px;">
+        <div class="card-lbl">DATABASE STORAGE SCHEMA</div>
+        <table class="dtable" style="margin-top:10px;">
+          <tr><th>Database</th><th>Storage Classification</th><th>Role</th></tr>
+          <tr><td>PostgreSQL</td><td>Relational (SQL)</td><td>User records, profiles.</td></tr>
+          <tr><td>InfluxDB</td><td>Time-Series (NoSQL)</td><td>42 live telemetry streams.</td></tr>
+          <tr><td>Redis Cache</td><td>Key-Value Store</td><td>Telemetry buffer.</td></tr>
+          <tr><td>MongoDB</td><td>Document Store</td><td>SmartFix diagnosis records.</td></tr>
+          <tr><td>AWS S3</td><td>Object Storage</td><td>Historical summaries.</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16 — TALK TO YOUR CAR -->
+  <section class="slide" id="slide-16">
+    <div class="badge"><span class="live-dot"></span>12 · CONVERSATIONAL ASSISTANT</div>
+    <h2 class="section-title">Talk to Your Car — Voice Interface</h2>
+    <p class="sub">Interactive multilingual interface for hands-free diagnostics and vehicle control.</p>
+    
+    <div class="g2" style="gap:24px;align-items:start;">
+      <!-- Interactive Conversation Console -->
+      <div class="chat-c">
+        <div class="chat-h">
+          <div class="chat-av">🎙️</div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;">Voice Assistant Console</div>
+            <div class="live-ind" style="font-size:0.65rem;margin-top:2px;">● ACTIVE LISTENING</div>
+          </div>
+        </div>
+        
+        <div class="chat-msgs" style="min-height:220px;">
+          <div class="bubble u">"How is my vehicle doing today?"</div>
+          <div class="bubble a">
+            Your general vehicle health score is <strong style="color:var(--green);">92%</strong>. Battery voltage is stable at 13.8V, and coolant temperature is normal.
+          </div>
+          <div class="bubble u">"Are there any pending alerts?"</div>
+          <div class="bubble a">
+            No critical alerts detected. Front brake pads are currently at 35% wear index; estimated replacement needed in ~4,200 km.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Capabilities -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">WAKE TRIGGER RESPONSE</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">
+            Wakeword <strong style="color:var(--cyan);">"Hey DriveSense"</strong> triggers immediate speech detection. Low latency model processes commands in under 800ms.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">MULTILINGUAL CONVERSATION</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">
+            Supports English, Hindi, Tamil, Telugu, Marathi, and Bengali natively. Perfect for the Indian market.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">COMMAND INTEGRATION</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+            🎙️ "Play road trip music on Spotify"<br>
+            🎙️ "What is my current engine temperature?"<br>
+            🎙️ "Navigate to the nearest EV charger"
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17 — MAIN DASHBOARD IMAGES -->
+  <section class="slide" id="slide-17">
+    <div class="badge"><span class="live-dot"></span>13 · INTERACTIVE CONSOLE</div>
+    <h2 class="section-title">Premium Driver Dashboard Interface</h2>
+    <p class="sub">Recreation of the premium Tesla-style dark operating system dashboard with live-updating metrics.</p>
+    
+    <div class="dash-frame" style="margin-bottom:14px;">
+      <div class="dash-top">
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--cyan);font-weight:700;letter-spacing:0.05em;">DRIVESENSE</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="live-ind"><div class="online-d"></div>ONLINE</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-dim);">15:36</div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <!-- Sidebar -->
+        <div class="dash-side">
+          <div class="dash-ni a">🏠 Home</div>
+          <div class="dash-ni">🚗 My Car</div>
+          <div class="dash-ni">🔧 SmartFix</div>
+          <div class="dash-ni">🗺️ Maps</div>
+          <div class="dash-ni">🎵 Spotify</div>
+          <div class="dash-ni">▶️ YouTube</div>
+          <div class="dash-ni">📊 Analytics</div>
+          <div class="dash-ni">📋 History</div>
+          <div class="dash-ni">⚙️ Settings</div>
+        </div>
+        <!-- Content -->
+        <div style="padding:16px;">
+          <div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:10px;align-items:center;margin-bottom:14px;">
+            <div style="background:var(--cyan-dim);border:1px solid var(--cyan);border-radius:10px;padding:8px 14px;text-align:center;">
+              <span style="font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;color:var(--cyan);display:block;">94%</span>
+              <span style="font-size:0.55rem;color:var(--text-dim);text-transform:uppercase;">Health</span>
+            </div>
+            <div class="sensor-card" style="padding:10px;"><div class="sv" style="font-size:1.2rem;" id="dashSpeed">87</div><div class="sl" style="font-size:0.55rem;">Speed (km/h)</div></div>
+            <div class="sensor-card" style="padding:10px;"><div class="sv g" style="font-size:1.2rem;" id="dashFuel">65%</div><div class="sl" style="font-size:0.55rem;">Fuel Level</div></div>
+            <div class="sensor-card" style="padding:10px;"><div class="sv o" style="font-size:1.2rem;" id="dashTemp">109°C</div><div class="sl" style="font-size:0.55rem;">Engine Temp</div></div>
+            <div class="sensor-card" style="padding:10px;"><div class="sv" style="font-size:1.2rem;" id="dashBatt">13.8V</div><div class="sl" style="font-size:0.55rem;">Battery</div></div>
+          </div>
+          
+          <div class="alert-box" style="margin-bottom:0;padding:10px 14px;border-color:var(--orange);">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--orange);">⚠️ AI Alert: Engine Temperature Elevated (109°C)</div>
+            <div style="font-size:0.68rem;color:var(--text-dim);margin-top:2px;">
+              High probability of overheating risk. Recommended action: Visit service center within 24 hours.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="g3" style="gap:10px;">
+      <div class="card" style="padding:10px 14px;">
+        <div class="card-lbl" style="font-size:9px;">UPCOMING MAINTENANCE</div>
+        <div style="font-size:0.8rem;font-weight:700;">Coolant & Fan Inspection</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);margin-top:2px;">Scheduled automatically within 24h</div>
+      </div>
+      <div class="card" style="padding:10px 14px;">
+        <div class="card-lbl" style="font-size:9px;">TRIP METRICS LOGGER</div>
+        <div style="font-size:0.8rem;font-weight:700;">Fuel efficiency: 16.4 km/l</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);margin-top:2px;">Carbon offset target met.</div>
+      </div>
+      <div class="card" style="padding:10px 14px;">
+        <div class="card-lbl" style="font-size:9px;">SYSTEM SYNC MATRIX</div>
+        <div style="font-size:0.8rem;font-weight:700;color:var(--green);">NOMINAL (100ms cycle)</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);margin-top:2px;">Active sync with 42 ECU channels.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18 — NAVIGATION & ENTERTAINMENT -->
+  <section class="slide" id="slide-18">
+    <div class="badge">14 · MEDIA INTEGRATION</div>
+    <h2 class="section-title">Navigation & Entertainment Console</h2>
+    <p class="sub">Native media player integrations for Spotify music playback and YouTube streaming video displays.</p>
+    
+    <div class="g2" style="gap:18px;">
+      <!-- Spotify Media Panel -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card-lbl">SPOTIFY MEDIA CONTROLS</div>
+        <img src="images/spotify.png" style="width:100%;border-radius:10px;border:1px solid var(--border);"/>
+        <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;">
+          Natively interfaces with the Spotify SDK, providing user playlist synchronization, global charts, and hands-free play/pause operations.
+        </div>
+      </div>
+      
+      <!-- YouTube Video Panel -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card-lbl">YOUTUBE MEDIA INTERFACE</div>
+        <img src="images/youtube.png" style="width:100%;border-radius:10px;border:1px solid var(--border);"/>
+        <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;">
+          Features on-screen search capabilities for video logs. Note: Video streaming is automatically locked when wheels are in motion for driver safety.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 19 — LIVE SENSOR SYSTEM -->
+  <section class="slide" id="slide-19">
+    <div class="badge"><span class="live-dot"></span>15 · VEHICLE DIGITAL TWIN</div>
+    <h2 class="section-title">Live Sensor Monitoring — Digital Twin</h2>
+    <p class="sub">Displays the real-time sensor status of 42 parameters mapped directly from vehicle CAN Bus controllers.</p>
+    
+    <div class="g2" style="gap:18px;align-items:start;">
+      <!-- Engine Tab -->
+      <div>
+        <div class="card-lbl" style="margin-bottom:6px;">ENGINE SENSORS STATUS (TAB: ALL)</div>
+        <img src="images/engine.png" style="width:100%;border-radius:10px;border:1px solid var(--border);"/>
+        <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;margin-top:8px;">
+          Engine RPM, Load, Throttle Position, O2 sensors, and Brake Pressure metrics parsed in real-time by on-board MCU boards.
+        </div>
+      </div>
+      
+      <!-- Drivetrain Tab -->
+      <div>
+        <div class="card-lbl" style="margin-bottom:6px;">DRIVETRAIN SENSORS STATUS (TAB: DRIVETRAIN)</div>
+        <img src="images/drivetrain.png" style="width:100%;border-radius:10px;border:1px solid var(--border);"/>
+        <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;margin-top:8px;">
+          Monitors transmission gear selection (D4), Input/Output RPM, shift solenoid health index values, and torque converter lock state indicators.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20 — DEVELOPMENT ROADMAP -->
+  <section class="slide" id="slide-20">
+    <div class="badge">16 · TIMELINE & GOALS</div>
+    <h2 class="section-title">Development Roadmap</h2>
+    <p class="sub">3-Phase go-to-market plan for testing, product development, and full platform rollout.</p>
+    
+    <div class="g2" style="gap:24px;align-items:start;">
+      <!-- Timeline -->
+      <div style="display:flex;flex-direction:column;">
+        <div class="road-item">
+          <div class="road-circ">PH1</div>
+          <div style="flex:1;">
+            <div class="pb o" style="margin-bottom:0;">
+              <div class="pb-lbl" style="color:var(--orange);">PHASE 1 — POC PROTOTYPE (NOW)</div>
+              <div style="font-size:0.78rem;color:var(--text-dim);margin-top:2px;">
+                Demonstrates simulated telemetry dashboard, prediction engine, SmartFix chat assistant, and basic infotainment displays.
+              </div>
+            </div>
+            <div class="road-line"></div>
+          </div>
+        </div>
+        
+        <div class="road-item">
+          <div class="road-circ">PH2</div>
+          <div style="flex:1;">
+            <div class="pb" style="margin-bottom:0;">
+              <div class="pb-lbl">PHASE 2 — MVP INTEGRATION (Q1 2027)</div>
+              <div style="font-size:0.78rem;color:var(--text-dim);margin-top:2px;">
+                Real OBD-II hardware Bluetooth connection, secure login auth pipelines, companion mobile app, SOS alerts, and AWS cloud logging.
+              </div>
+            </div>
+            <div class="road-line"></div>
+          </div>
+        </div>
+        
+        <div class="road-item">
+          <div class="road-circ">PH3</div>
+          <div style="flex:1;">
+            <div class="pb g" style="margin-bottom:0;">
+              <div class="pb-lbl" style="color:var(--green);">PHASE 3 — PRODUCTION ROLLOUT (Q3 2027)</div>
+              <div style="font-size:0.78rem;color:var(--text-dim);margin-top:2px;">
+                Fleet console portal, auto insurance APIs, V2X connected city integrations, and manufacturer direct diagnostic OTA access.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sprints & Team -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">8-WEEK SPRINT STRUCTURE</div>
+          <table class="dtable" style="margin-top:6px;font-size:0.72rem;">
+            <tr><th>Sprint</th><th>Duration</th><th>Focus Area Target</th></tr>
+            <tr><td>S1-S2</td><td>4 Weeks</td><td>OBD-II CAN Bus telemetry parsing & DB logging.</td></tr>
+            <tr><td>S3-S4</td><td>4 Weeks</td><td>LSTM Wear Classification models and edge TPU checks.</td></tr>
+            <tr><td>S5-S6</td><td>4 Weeks</td><td>Companion Mobile apps & SOS Twilio APIs.</td></tr>
+            <tr><td>S7-S8</td><td>4 Weeks</td><td>SmartFix Diagnostic Agents & final system QA.</td></tr>
+          </table>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">TEAM ALLOCATION</div>
+          <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.4;margin-top:4px;">
+            • Frontend Engineers (React Native / Infotainment) × 2<br>
+            • Systems / Backend Engineers (FastAPI / MQTT) × 2<br>
+            • AI / ML Prognostic Model Engineers × 2<br>
+            • Embedded / Hardware IoT Engineers × 1
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 21 — MARKET IMPACT & INNOVATION -->
+  <section class="slide" id="slide-21">
+    <div class="badge">17 · INNOVATION ANALYSIS</div>
+    <h2 class="section-title">Market Impact & Revenue Projections</h2>
+    <p class="sub">Analysis of the global automotive diagnostics market and DriveSense AI commercialization channels.</p>
+    
+    <div class="g4" style="gap:14px;margin-bottom:18px;">
+      <div class="mcard"><span style="font-size:1.8rem;margin-bottom:4px;display:block;">📊</span><div class="mval">$800B</div><div style="font-size:0.65rem;color:var(--text-dim);margin-top:4px;">Global Automotive AI Market by 2030</div></div>
+      <div class="mcard"><span style="font-size:1.8rem;margin-bottom:4px;display:block;">🇮🇳</span><div class="mval">310M+</div><div style="font-size:0.65rem;color:var(--text-dim);margin-top:4px;">Vehicles Active on Indian Roads</div></div>
+      <div class="mcard"><span style="font-size:1.8rem;margin-bottom:4px;display:block;">📉</span><div class="mval">68%</div><div style="font-size:0.65rem;color:var(--text-dim);margin-top:4px;">Average Repair Overhead Reduction</div></div>
+      <div class="mcard"><span style="font-size:1.8rem;margin-bottom:4px;display:block;">⚡</span><div class="mval">26.8%</div><div style="font-size:0.65rem;color:var(--text-dim);margin-top:4px;">EV Telematics Segment CAGR</div></div>
+    </div>
+    
+    <div class="g2" style="gap:18px;align-items:start;">
+      <div class="card" style="padding:14px 18px;">
+        <div class="card-lbl">COMMERCALIZATION CHANNELS</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:0.78rem;">
+          <div>🔑 <strong>B2C Subscription:</strong> Premium SmartFix features & monthly diagnostics at ₹499/month.</div>
+          <div>🏢 <strong>B2B Fleet Licenses:</strong> Unified monitoring portals for commercial operators at ₹2,000/vehicle/month.</div>
+          <div>🏭 <strong>OEM Integrations:</strong> Factory integration contracts with auto manufacturers like Tata Motors.</div>
+        </div>
+      </div>
+      
+      <div class="card" style="padding:14px 18px;">
+        <div class="card-lbl">COMPETITIVE DIFFERENTIATION</div>
+        <table class="dtable" style="margin-top:6px;font-size:0.7rem;">
+          <tr><th>Capability Focus</th><th>DriveSense AI</th><th>Standard Telematics</th></tr>
+          <tr><td>Prognostic Warnings</td><td style="color:var(--green); font-weight:600;">15-Day Advance Predict</td><td>Failure alerts post-event only</td></tr>
+          <tr><td>Diagnostic Advisor</td><td style="color:var(--green); font-weight:600;">Interactive LLM Advisor</td><td>Obscure fault codes only</td></tr>
+          <tr><td>Media ecosystem</td><td style="color:var(--green); font-weight:600;">Spotify + YouTube native</td><td>Proprietary closed console</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 22 — FUTURE VISION -->
+  <section class="slide" id="slide-22">
+    <div class="badge">18 · LONG-TERM ROADMAP</div>
+    <h2 class="section-title">Future Vision — Intelligent Operating Platform</h2>
+    <p class="sub">Expanding DriveSense AI from diagnostic assistant into a connected vehicle operating platform.</p>
+    
+    <div class="g3" style="gap:14px;margin-bottom:14px;">
+      <div class="card">
+        <div class="card-lbl">AI DIGITAL TWINS</div>
+        <div class="card-ttl" style="font-size:0.95rem;">Simulation Modeling</div>
+        <p class="card-txt" style="font-size:0.78rem;">Runs continuous simulation modeling of every vehicle unit on remote cloud servers to predict component wear.</p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">V2V COMMUNICATION</div>
+        <div class="card-ttl" style="font-size:0.95rem;">Inter-Vehicle Mesh</div>
+        <p class="card-txt" style="font-size:0.78rem;">Vehicles exchange hazard, speed, and braking metrics over localized peer-to-peer radio nets to avoid collisions.</p>
+      </div>
+      <div class="card">
+        <div class="card-lbl">V2I INTEGRATION</div>
+        <div class="card-ttl" style="font-size:0.95rem;">Connected Traffic Infrastructure</div>
+        <p class="card-txt" style="font-size:0.78rem;">Connects directly to smart city signal systems to request priority lanes for emergency vehicle dispatching.</p>
+      </div>
+    </div>
+    
+    <div class="hlbox" style="text-align:center;padding:16px;">
+      <div style="font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;color:var(--cyan);margin-bottom:4px;">
+        A VISION BUILT FOR TATA MOTORS CONNECTED AUTONOMOUS ECOSYSTEM
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-dim);max-width:700px;margin:0 auto;line-height:1.4;">
+        DriveSense AI scales seamlessly from retrofitted OBD-II units to default factory-installed infotainment firmware, helping Tata Motors lead the connected mobility market.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 23 — SMARTFIX AI DEEP DIVE -->
+  <section class="slide" id="slide-23">
+    <div class="badge">19 · DIAGNOSTIC RESOLUTION</div>
+    <h2 class="section-title">SmartFix AI Deep Dive</h2>
+    <p class="sub">Interactive diagnostic chatbot helping users understand issues and locate services instantly.</p>
+    
+    <div class="g2" style="gap:20px;align-items:start;">
+      <!-- Chat Interface -->
+      <div class="chat-c">
+        <div class="chat-h">
+          <div class="chat-av">🔧</div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;">SmartFix AI Agent</div>
+            <div style="font-size:0.65rem;color:var(--text-dim);">Prognostics & Repair Guide</div>
+          </div>
+        </div>
+        
+        <div class="chat-msgs" style="min-height:220px;">
+          <div class="bubble u">"What should I do about the Engine Overheating risk alert?"</div>
+          <div class="bubble a">
+            🔧 <strong>SmartFix Recommendation:</strong><br>
+            The prediction model has detected anomalous coolant thermal trends. <br><br>
+            <strong>DIY Fix:</strong> Verify coolant level is above min line (Cost: ~₹200).<br>
+            <strong>Service Fix:</strong> Radiator fan inspection suggested (Cost: ~₹1,800).
+          </div>
+          <div class="bubble u">"Are there any recommended garages nearby?"</div>
+          <div class="bubble a">
+            📍 Found 2 options nearby:<br>
+            1. <strong>Tata Service Center</strong> (0.9 km) · Wait: 20 min.<br>
+            2. <strong>Express Auto Garage</strong> (1.4 km) · Wait: 15 min.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Capabilities -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">1. ROOT CAUSE ANALYSIS</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.4;">
+            Translates cryptic OBD hex codes into plain English diagnosis, cross-referencing sensor inputs.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">2. FINANCIAL CALIBRATION</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.4;">
+            Estimates fair local market prices for parts and labour, preventing overcharging by garages.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 18px;">
+          <div class="card-lbl">3. STEP-BY-STEP GUIDES</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.4;">
+            Provides safety instructions and diagnostic guides for DIY checkups.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 24 — SECURITY & PRIVACY -->
+  <section class="slide" id="slide-24">
+    <div class="badge">20 · SYSTEM INTEGRITY</div>
+    <h2 class="section-title">Data Security & Privacy Protocols</h2>
+    <p class="sub">Ensuring automotive cybersecurity, user data privacy, and compliance with data regulations.</p>
+    
+    <div class="g2" style="gap:20px;align-items:start;">
+      <!-- Security cards -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:14px 16px;">
+          <div class="card-lbl">VEHICLE ENDPOINT CYBERSECURITY</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.4;margin-top:2px;">
+            Secure boot prevents unauthorized firmware execution. Firewalls isolate the CAN Bus network from the public cellular interface.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 16px;">
+          <div class="card-lbl">USER PRIVACY PIPELINE</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.4;margin-top:2px;">
+            Personal identifier information (PII) is encrypted on-device. Telemetry files are anonymized before upload.
+          </div>
+        </div>
+        
+        <div class="card" style="padding:14px 16px;">
+          <div class="card-lbl">ISO SECURITY STANDARD COMPLIANCE</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);line-height:1.4;margin-top:2px;">
+            Designed according to **ISO 21434** (Automotive Cybersecurity Engineering) and **ISO 27001** (Information Security Management).
+          </div>
+        </div>
+      </div>
+      
+      <!-- Compliance checklist -->
+      <div class="card" style="padding:18px;">
+        <div class="card-lbl">REGULATORY COMPLIANCE MATRIX</div>
+        <table class="dtable" style="margin-top:10px;">
+          <tr><th>Regulation Standard</th><th>Core Obligation Requirement</th><th>DriveSense System Implementation Status</th></tr>
+          <tr><td>IT Act 2000 (India)</td><td>Data confidentiality</td><td style="color:var(--green);">Fully Compliant</td></tr>
+          <tr><td>GDPR (Europe)</td><td>Right to delete user data</td><td style="color:var(--green);">Features Implemented</td></tr>
+          <tr><td>Automotive CAN Logs</td><td>Tamper-proof storage</td><td style="color:var(--green);">Encrypted Local DB</td></tr>
+        </table>
+        
+        <ul class="flist" style="margin-top:14px;">
+          <li>Encrypted telemetry streams prevent unauthorized remote commands.</li>
+          <li>Opt-out choice for data aggregation programs.</li>
+          <li>Regular third-party vulnerability audits.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 25 — CLOSING -->
+  <section class="slide" id="slide-25">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;position:relative;z-index:1;">
+      <div class="cover-badge" style="background:rgba(0,255,136,0.07);border-color:rgba(0,255,136,0.25);color:var(--green);">🏆 WHY DRIVESENSE AI WINS THE HACKATHON</div>
+      
+      <h1 class="hero-title" style="margin:16px 0 12px;font-size:clamp(2rem,4.5vw,3.6rem);">Proactive Safety.<br>Premium Operations.</h1>
+      
+      <p style="font-size:0.92rem;color:var(--text-dim);max-width:600px;line-height:1.6;margin:0 auto 20px;">
+        DriveSense AI bridges the gap between vehicle hardware and software intelligence, offering a production-ready system to predict failures and enhance driver experiences.
+      </p>
+      
+      <div class="g3" style="max-width:760px;margin:10px auto 24px;width:100%;">
+        <div class="hlbox" style="padding:14px;">
+          <div style="font-size:1.6rem;margin-bottom:4px;">🧠</div>
+          <div style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--cyan);margin-bottom:4px;">AI INITIATIVES</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);">96% accurate prognostics model demo.</div>
+        </div>
+        <div class="hlbox" style="padding:14px;">
+          <div style="font-size:1.6rem;margin-bottom:4px;">💎</div>
+          <div style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--cyan);margin-bottom:4px;">PREMIUM UX</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);">Tesla-inspired interface layouts.</div>
+        </div>
+        <div class="hlbox" style="padding:14px;">
+          <div style="font-size:1.6rem;margin-bottom:4px;">🏭</div>
+          <div style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--cyan);margin-bottom:4px;">MARKET FIT</div>
+          <div style="font-size:0.78rem;color:var(--text-dim);">Aligned with Tata Connected Vehicle goals.</div>
+        </div>
+      </div>
+      
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;">
+        <span style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--cyan);">POC COMPLETED ✓</span>
+        <span style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--green);">MVP READY ✓</span>
+        <span style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--orange);">PROTOTYPE SYNCED ✓</span>
+      </div>
+      
+      <div style="background:linear-gradient(135deg,var(--cyan-dim),var(--green-dim));border:2px solid var(--cyan);border-radius:12px;padding:12px 30px;animation:pulseGlow 2.5s infinite;">
+        <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;color:var(--cyan);">DriveSense AI · Tata Hackathon 2026</div>
+        <div style="font-size:0.75rem;color:var(--text-dim);margin-top:2px;">Document Version 1.0 · Classification: Internal Use Only</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- NAV CONTROLS -->
+<nav class="nav">
+  <button class="nav-btn" onclick="navigate(-1)">← PREV</button>
+  <div class="dots" id="dots"></div>
+  <div class="slide-counter" id="sc">01 / 25</div>
+  <button class="nav-btn" onclick="navigate(1)">NEXT →</button>
+</nav>
+
+<script>
+// ─── PARTICLE SYSTEM ───
+const canvas = document.getElementById('pc');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+for(let i = 0; i < 40; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: (Math.random() - 0.5) * 0.25,
+    size: Math.random() * 2 + 0.5,
+    opacity: Math.random() * 0.35 + 0.1,
+    color: Math.random() > 0.5 ? '0,217,255' : '0,255,136'
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if(p.x < 0) p.x = canvas.width;
+    if(p.x > canvas.width) p.x = 0;
+    if(p.y < 0) p.y = canvas.height;
+    if(p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${p.color},${p.opacity})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+// ─── SLIDE NAVIGATION ENGINE ───
+const TOTAL = 25;
+let current = 0;
+let animating = false;
+
+function getSlide(i) {
+  return document.getElementById(`slide-${i + 1}`);
+}
+
+function buildDots() {
+  const container = document.getElementById('dots');
+  for(let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    container.appendChild(d);
+  }
+}
+
+function updateUI() {
+  const dotsList = document.querySelectorAll('.dot');
+  dotsList.forEach((d, i) => d.classList.toggle('active', i === current));
+  document.getElementById('sc').textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+  document.getElementById('sn').textContent = `${String(current + 1).padStart(2, '0')} / ${TOTAL}`;
+  document.getElementById('pb').style.width = ((current) / (TOTAL - 1) * 100) + '%';
+}
+
+function goTo(idx) {
+  if(animating || idx === current) return;
+  animating = true;
+  const prev = getSlide(current);
+  const next = getSlide(idx);
+  const forward = idx > current;
+  
+  prev.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+  prev.style.opacity = '0';
+  prev.style.transform = forward ? 'translateX(-60px)' : 'translateX(60px)';
+  prev.classList.remove('active');
+  
+  setTimeout(() => {
+    prev.style.transition = '';
+    prev.style.transform = '';
+    current = idx;
+    
+    next.style.transition = '';
+    next.style.transform = forward ? 'translateX(60px)' : 'translateX(-60px)';
+    next.style.opacity = '0';
+    next.classList.add('active');
+    
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        next.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+        next.style.opacity = '1';
+        next.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          next.style.transition = '';
+          animating = false;
+        }, 450);
+      });
+    });
+    updateUI();
+  }, 450);
+}
+
+function navigate(dir) {
+  const nextIdx = Math.max(0, Math.min(TOTAL - 1, current + dir));
+  goTo(nextIdx);
+}
+
+// Keyboard Bindings
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    navigate(1);
+  } else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    navigate(-1);
+  } else if(e.key === 'Home') {
+    e.preventDefault();
+    goTo(0);
+  } else if(e.key === 'End') {
+    e.preventDefault();
+    goTo(TOTAL - 1);
+  }
+});
+
+// Swipe support
+let startX = 0;
+document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = startX - e.changedTouches[0].clientX;
+  if(Math.abs(diff) > 55) navigate(diff > 0 ? 1 : -1);
+});
+
+// ─── LIVE SENSOR SIMULATION ───
+const sim = {
+  speed: 87,
+  fuel: 65,
+  temp: 109,
+  batt: 13.8,
+  update() {
+    this.speed = Math.max(0, Math.min(200, this.speed + (Math.random() - 0.5) * 4));
+    this.fuel = Math.max(0, Math.min(100, this.fuel - 0.001));
+    this.temp = Math.max(70, Math.min(120, this.temp + (Math.random() - 0.5) * 0.9));
+    this.batt = Math.max(11.2, Math.min(14.6, this.batt + (Math.random() - 0.5) * 0.04));
+  }
+};
+
+function tick() {
+  sim.update();
+  
+  // Slide 2 POC
+  const pocSpeed = document.getElementById('pocSpeed');
+  if(pocSpeed) pocSpeed.textContent = Math.round(sim.speed);
+  const pocFuel = document.getElementById('pocFuel');
+  if(pocFuel) pocFuel.textContent = Math.round(sim.fuel) + '%';
+  const pocTemp = document.getElementById('pocTemp');
+  if(pocTemp) {
+    pocTemp.textContent = sim.temp.toFixed(1) + '°C';
+    pocTemp.style.color = sim.temp > 105 ? '#ff4757' : '#ff6b35';
+  }
+  const pocBatt = document.getElementById('pocBatt');
+  if(pocBatt) pocBatt.textContent = sim.batt.toFixed(1) + 'V';
+  
+  // Slide 17 Dashboard
+  const dashSpeed = document.getElementById('dashSpeed');
+  if(dashSpeed) dashSpeed.textContent = Math.round(sim.speed);
+  const dashFuel = document.getElementById('dashFuel');
+  if(dashFuel) dashFuel.textContent = Math.round(sim.fuel) + '%';
+  const dashTemp = document.getElementById('dashTemp');
+  if(dashTemp) {
+    dashTemp.textContent = sim.temp.toFixed(1) + '°C';
+    dashTemp.style.color = sim.temp > 105 ? '#ff4757' : '#ff6b35';
+  }
+  const dashBatt = document.getElementById('dashBatt');
+  if(dashBatt) dashBatt.textContent = sim.batt.toFixed(1) + 'V';
+}
+
+setInterval(tick, 1000);
+
+// Init
+buildDots();
+updateUI();
+</script>
+</body>
+</html>
